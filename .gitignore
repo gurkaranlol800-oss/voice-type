@@ -1,0 +1,26 @@
+# Virtual environment
+.venv/
+
+# Python caches / bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build artifacts
+build/
+dist/
+*.manifest
+
+# Runtime logs (kept dir, ignored contents)
+logs/*
+!logs/.gitkeep
+
+# Local user config override
+config.local.yaml
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
