@@ -1,0 +1,11 @@
+faster-whisper==1.2.1
+ctranslate2==4.8.1
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
+sounddevice==0.5.*
+pynput==1.7.*
+pystray==0.19.*
+pillow==11.*
+pyyaml==6.*
+scipy==1.13.*
+numpy<2

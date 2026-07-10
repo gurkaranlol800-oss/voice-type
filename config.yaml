@@ -1,0 +1,69 @@
+# Voice Typer configuration. Every field has a built-in default, so it's safe
+# to delete anything you don't want to customize.
+
+# pynput GlobalHotKeys format: https://pynput.readthedocs.io/en/latest/keyboard.html#global-hotkeys
+# Special keys need angle brackets too, e.g. <space>, not a bare word.
+hotkey: "<ctrl>+<alt>+<space>"
+
+audio:
+  # Exact PortAudio device index (see list_devices.py). Takes precedence if set.
+  device_index: null
+  # Fuzzy fallback match against device names, e.g. "Yeti" or "Headset". Used
+  # only if device_index is null. USB device indices can shift across reboots,
+  # so this is more resilient than a bare index.
+  device_name_substring: null
+  channels: 1
+
+vad:
+  # Silero VAD speech-probability threshold (0-1). Higher = more conservative
+  # about what counts as speech.
+  threshold: 0.5
+  # Ignore detected speech blips shorter than this (filters out clicks/coughs).
+  min_speech_duration_ms: 250
+  # How much trailing silence is required before an utterance is considered
+  # finished and sent off for transcription.
+  silence_duration_ms: 700
+  # Padding added before/after detected speech, so words aren't clipped.
+  speech_pad_ms: 200
+
+model:
+  # English-only, tuned to reduce repetition/hallucination vs older distil models.
+  # Alternatives to try: "medium.en" (smaller/faster, most battle-tested) or
+  # "large-v3" (OpenAI's full canonical model, highest general accuracy, slowest).
+  name: "deepdml/faster-distil-whisper-large-v3.5"
+  device: "cuda"
+  # NOT "int8"/"int8_float16": RTX 50-series (Blackwell/sm_120) GPUs hit a known
+  # ctranslate2 bug (CUBLAS_STATUS_NOT_SUPPORTED) with int8 compute. float16 is
+  # the reliable choice on this generation of card.
+  compute_type: "float16"
+  beam_size: 5
+  language: "en"
+  # null = use the default Hugging Face cache (~/.cache/huggingface). Only the
+  # very first run needs internet, to download model weights once.
+  download_root: null
+
+injection:
+  # Per-character pacing in milliseconds. Injecting keystrokes with no delay
+  # corrupts text in many apps (they can't process WM_CHAR fast enough -- e.g.
+  # "123" arrives as "333"); testing showed a reliable floor around 5ms, so 10
+  # gives comfortable margin. Raise it if a specific slow app (some Electron
+  # apps like Notion) still drops characters; set 0 for fastest-but-risky
+  # atomic-batch injection.
+  typing_delay_ms: 10
+  trailing_space: true
+
+overlay:
+  # Floating waveform "pill" that appears while listening and reacts to your
+  # voice. Set enabled: false to turn it off entirely.
+  enabled: true
+  position: "bottom_center"   # only bottom_center is implemented for now
+  width: 220                  # pill size in pixels
+  height: 64
+  margin_bottom: 80           # gap in pixels between the pill and the screen bottom
+  bar_count: 24               # number of waveform bars drawn in the pill
+
+logging:
+  level: "INFO"
+  file: "logs/voice-typer.log"
+  max_bytes: 1000000
+  backup_count: 3
