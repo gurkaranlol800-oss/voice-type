@@ -45,11 +45,15 @@ model:
 injection:
   # Per-character pacing in milliseconds. Injecting keystrokes with no delay
   # corrupts text in many apps (they can't process WM_CHAR fast enough -- e.g.
-  # "123" arrives as "333"); testing showed a reliable floor around 5ms, so 10
-  # gives comfortable margin. Raise it if a specific slow app (some Electron
-  # apps like Notion) still drops characters; set 0 for fastest-but-risky
-  # atomic-batch injection.
-  typing_delay_ms: 10
+  # "123" arrives as "333"); testing in Notepad (a native Win32 app) showed a
+  # reliable floor around 5ms. Electron/Chromium-based editors (Obsidian,
+  # Notion, and similar note apps) process synthetic input through their own
+  # JS event loop and need noticeably more pacing than native apps -- 10ms
+  # was observed to still duplicate/stutter characters in one such app
+  # ("HHHeeelllollo"-style repetition), so this defaults higher now. Raise
+  # further if a specific app still drops or repeats characters; set 0 for
+  # fastest-but-risky atomic-batch injection (native apps only).
+  typing_delay_ms: 25
   trailing_space: true
 
 overlay:

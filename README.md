@@ -15,10 +15,11 @@ browser, a chat box, anything. 100% local. Nothing ever leaves your PC.
 > **Requires an NVIDIA GPU** (recent driver) and **Windows 10/11**.
 
 1. Download **`VoiceTyper.exe`** (~3.3 GB, one file — the Whisper model and CUDA
-   runtime are built in) from **[Google Drive / Dropbox — TODO: add your share link
-   here](#)**. *(The file is too large for a GitHub Release, so it's hosted
-   externally — see [Build from source](#build-from-source) below if you'd rather
-   build it yourself instead of waiting on the download.)*
+   runtime are built in) from
+   **[Google Drive](https://drive.google.com/file/d/13pweRvUCDyuEpsCTRtwSJSBoW3h0bxpP/view?usp=sharing)**.
+   *(The file is too large for a GitHub Release, so it's hosted externally —
+   see [Build from source](#build-from-source) below if you'd rather build it
+   yourself instead of waiting on the download.)*
 2. Double-click it. On first launch Windows SmartScreen may warn about an unknown
    publisher — click **More info → Run anyway** (the app is unsigned; the code is here
    for you to inspect).
