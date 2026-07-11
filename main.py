@@ -1,6 +1,18 @@
 """Voice Typer entry point.
 
 Import/setup order matters here:
+0. Make sure this venv's site-packages are importable BEFORE anything
+   third-party is imported. Normally running via .venv\\Scripts\\pythonw.exe
+   handles this automatically -- except this venv was created by `uv`, whose
+   pythonw.exe is a small shim that (on this machine) re-execs the BASE
+   interpreter's console-subsystem python.exe instead of its own pythonw.exe,
+   silently attaching a real console to the process. Closing that console
+   kills the process -- the actual cause of "closing the terminal kills the
+   app" seen in testing. The fix is to launch the base interpreter's
+   pythonw.exe directly (see setup_startup_shortcut.ps1, which reads the
+   base interpreter path from .venv\\pyvenv.cfg) and have this script locate
+   its own venv's site-packages itself, rather than depending on the broken
+   shim to do it.
 1. Register NVIDIA DLL directories AND force-load cuBLAS BEFORE anything
    imports faster_whisper/ctranslate2 -- see _register_nvidia_dll_dirs below
    for why add_dll_directory alone is not enough on Windows.
@@ -11,13 +23,19 @@ Import/setup order matters here:
 """
 from __future__ import annotations
 
-import ctypes
-import os
-import queue
 import sys
-import threading
+from pathlib import Path
 
-import paths
+_venv_site_packages = Path(__file__).resolve().parent / ".venv" / "Lib" / "site-packages"
+if _venv_site_packages.is_dir() and str(_venv_site_packages) not in sys.path:
+    sys.path.insert(0, str(_venv_site_packages))
+
+import ctypes  # noqa: E402
+import os  # noqa: E402
+import queue  # noqa: E402
+import threading  # noqa: E402
+
+import paths  # noqa: E402
 
 # Populated by _register_nvidia_dll_dirs() and logged once logging is up --
 # this runs before logging_setup, and bare print() is unsafe under pythonw.exe.
