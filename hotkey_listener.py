@@ -2,8 +2,14 @@
 
 The registered callback must stay trivial: pynput's low-level Windows keyboard
 hook (SetWindowsHookEx under the hood) can be silently removed by Windows if
-the hook procedure doesn't return quickly. So this only flips AppState --
-which is itself just a lock and a list of callbacks -- never VAD/GPU work.
+the hook procedure doesn't return quickly -- the process keeps running, but
+the hotkey simply stops responding, with no error or crash anywhere. This bit
+in practice: StateManager.toggle() calls every subscribed listener
+synchronously, and one of them (in main.py) opens the PortAudio mic stream,
+which its own docstring documents as ~100-200ms -- happening directly inside
+the hook callback. So the actual toggle (and everything it triggers) is
+dispatched to a short-lived background thread here, keeping this callback
+itself near-instant no matter how long a listener takes.
 
 Known limitation: this hook is non-elevated, so Windows' UIPI security
 boundary will not deliver key events while an elevated (Run as Administrator)
@@ -13,6 +19,7 @@ this whole tool elevated, which was not the chosen tradeoff.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 
 from pynput import keyboard
@@ -36,7 +43,7 @@ class HotkeyListener:
         if now - self._last_trigger < _DEBOUNCE_SECONDS:
             return
         self._last_trigger = now
-        self._state_manager.toggle()
+        threading.Thread(target=self._state_manager.toggle, daemon=True).start()
 
     def start(self) -> None:
         self._listener.start()
