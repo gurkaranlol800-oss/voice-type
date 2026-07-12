@@ -129,10 +129,20 @@ The alternative to the exe download above — clone the repo and build it yourse
 Requires Python 3.11 and an NVIDIA GPU.
 
 ```powershell
-.\install.ps1        # create the venv and install dependencies
+.\install.ps1                # create the venv and install dependencies
 .venv\Scripts\python.exe main.py    # run from source (downloads the model on first run)
-.\build.ps1          # produce dist\VoiceTyper.exe (bundles model + CUDA libs; large, slow)
+.\setup_startup_shortcut.ps1 # launch silently at login (no admin rights needed)
+.\setup_watchdog.ps1         # keep it running: relaunches automatically if it's ever not running
+.\build.ps1                  # produce dist\VoiceTyper.exe (bundles model + CUDA libs; large, slow)
 ```
+
+`setup_watchdog.ps1` registers a Task Scheduler task that checks every 5 minutes
+whether Voice Typer is running and launches it if not — covers it not having
+started yet right after boot, an accidental Quit from the tray icon, or a crash.
+It's safe to leave running: the app holds a single-instance lock, so on every tick
+where it's already running, the watchdog's launch attempt just exits instantly
+instead of creating a duplicate. Remove either with `-Remove`
+(`.\setup_startup_shortcut.ps1 -Remove` / `.\setup_watchdog.ps1 -Remove`).
 
 ---
 

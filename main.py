@@ -37,6 +37,29 @@ import threading  # noqa: E402
 
 import paths  # noqa: E402
 
+# Single-instance guard via a named Win32 mutex. Two Voice Typer processes
+# running at once both register the same hotkey and both inject text on
+# every utterance, which visibly interleaves into duplicated/garbled
+# characters. A mutex (rather than a lock file) is used because Windows
+# releases it automatically when the owning process exits or crashes, so it
+# can never go stale. This also makes a periodic "launch if not running"
+# watchdog task safe: nearly every trigger just no-ops here instead of
+# spawning a duplicate. Exits silently and immediately, before any DLL/model
+# setup, so a watchdog tick that finds the app already running costs almost
+# nothing.
+_SINGLE_INSTANCE_MUTEX_NAME = "Global\\VoiceTyperSingleInstance"
+_ERROR_ALREADY_EXISTS = 183
+# use_last_error=True is required for ctypes.get_last_error() to reliably
+# reflect this specific call -- plain ctypes.windll (without it) does not
+# consistently capture the thread-local error code, which silently made this
+# check a no-op the first time (two instances both started up successfully).
+_kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+_kernel32.CreateMutexW.restype = ctypes.c_void_p
+_kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+_instance_mutex = _kernel32.CreateMutexW(None, False, _SINGLE_INSTANCE_MUTEX_NAME)
+if ctypes.get_last_error() == _ERROR_ALREADY_EXISTS:
+    sys.exit(0)
+
 # Populated by _register_nvidia_dll_dirs() and logged once logging is up --
 # this runs before logging_setup, and bare print() is unsafe under pythonw.exe.
 _dll_setup_notes: list[str] = []
